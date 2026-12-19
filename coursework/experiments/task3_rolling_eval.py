@@ -5,9 +5,11 @@ import numpy as np
 import pandas as pd
 
 CUTOFFS = ["2025-05-01", "2025-08-01", "2025-11-01", "2025-11-30"]
-VARIANTS = ["linear", "quadratic", "cubic", "temperature"]
+VARIANTS = ["linear", "quadratic", "cubic", "temperature", "lagged_quadratic"]
+HORIZON = 96
+RIDGE_ALPHA = 10.0
 
-def design(frame, kind):
+def design(frame, kind, previous=None):
     g = frame["nwp_ghi"].to_numpy(dtype=float) / 1000.0
     t = (frame["nwp_temp"].to_numpy(dtype=float) - 20.0) / 15.0
     cols = {
@@ -15,20 +17,53 @@ def design(frame, kind):
         "quadratic": [g, g * g],
         "cubic": [g, g * g, g * g * g],
         "temperature": [g, g * g, g * g * g, g * t, g * g * t],
-    }[kind]
+    }.get(kind)
+    if kind == "lagged_quadratic":
+        if previous is None:
+            raise ValueError("previous-day power is required")
+        p = np.asarray(previous, dtype=float)
+        cols = [g, g * g, p]
     return np.column_stack(cols)
 
-def fit(train, kind, ridge=10.0):
+def fit(train, kind, ridge=RIDGE_ALPHA):
     models = {}
-    for site, frame in train.groupby("site"):
-        x = design(frame, kind)
+    for site, raw in train.groupby("site"):
+        frame = raw.sort_values("time").reset_index(drop=True)
         y = (frame["power_mw"] / frame["capacity_mw"]).to_numpy(dtype=float)
-        models[site] = np.linalg.solve(x.T @ x + ridge * np.eye(x.shape[1]), x.T @ y)
+        previous = np.full(len(frame), np.nan)
+        valid_time = np.zeros(len(frame), dtype=bool)
+        if len(frame) > HORIZON:
+            previous[HORIZON:] = y[:-HORIZON]
+            times = pd.to_datetime(frame["time"])
+            valid_time[HORIZON:] = (
+                (times.iloc[HORIZON:].to_numpy() -
+                 times.iloc[:-HORIZON].to_numpy())
+                == np.timedelta64(1, "D")
+            )
+        if kind == "lagged_quadratic":
+            valid = valid_time & np.isfinite(previous)
+            x = design(frame, kind, previous)
+        else:
+            valid = np.ones(len(frame), dtype=bool)
+            x = design(frame, kind)
+        valid &= np.isfinite(x).all(axis=1) & np.isfinite(y)
+        models[site] = np.linalg.solve(
+            x[valid].T @ x[valid] + ridge * np.eye(x.shape[1]),
+            x[valid].T @ y[valid],
+        )
     return models
 
-def predict(models, kind, site, forecast):
+def predict(models, kind, site, forecast, history=None):
     cap = forecast["capacity_mw"].to_numpy(dtype=float)
-    return np.clip(design(forecast, kind) @ models[site], 0.0, 1.0) * cap
+    previous = None
+    if kind == "lagged_quadratic":
+        if history is None or len(history) < HORIZON:
+            raise ValueError("history must contain 96 rows")
+        previous = (
+            history["power_mw"].to_numpy(dtype=float)[-HORIZON:]
+            / history["capacity_mw"].to_numpy(dtype=float)[-HORIZON:]
+        )
+    return np.clip(design(forecast, kind, previous) @ models[site], 0.0, 1.0) * cap
 
 def main():
     parser = argparse.ArgumentParser()
@@ -57,15 +92,20 @@ def main():
                 capacity = forecast.capacity_mw.to_numpy(dtype=float)
                 outputs = {
                     "seasonal_naive": history.power_mw.to_numpy(dtype=float)[-96:],
-                    "baseline_linear": np.clip(baseline[site] * forecast.nwp_ghi.to_numpy(dtype=float) / 1000.0, 0, 1) * capacity,
+                    "baseline_linear": np.clip(
+                        baseline[site] * forecast.nwp_ghi.to_numpy(dtype=float) / 1000.0,
+                        0, 1,
+                    ) * capacity,
                 }
                 for kind in VARIANTS:
-                    outputs[kind] = predict(models[kind], kind, site, forecast)
+                    outputs[kind] = predict(models[kind], kind, site, forecast, history)
                 for name, prediction in outputs.items():
                     nmae = np.mean(np.abs(prediction - actual) / capacity) * 100.0
-                    rows.append({"cutoff": cutoff_text, "site": site, "block": block + 1,
-                                 "forecast_date": str(forecast.time.iloc[0].date()),
-                                 "model": name, "nmae_pct": nmae})
+                    rows.append({
+                        "cutoff": cutoff_text, "site": site, "block": block + 1,
+                        "forecast_date": str(forecast.time.iloc[0].date()),
+                        "model": name, "nmae_pct": nmae,
+                    })
     result = pd.DataFrame(rows)
     args.out.parent.mkdir(parents=True, exist_ok=True)
     result.to_csv(args.out, index=False)

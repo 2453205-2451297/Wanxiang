@@ -29,7 +29,7 @@
 
 ## 任务三：学生包方案
 
-- solution.py 是小组新增的逐场站二次特征岭回归。
+- solution.py 是小组新增的逐场站滞后增强二次岭回归。它使用次日 NWP 辐照度、二次项和前一天同一时刻的实测功率，三者均符合预测时的信息限制。
 - experiments/task3_rolling_eval.py 是四个时间起点上的滚动评估和特征消融。
 - requirements.txt 列出第三题代码的直接依赖。
 
@@ -42,6 +42,6 @@
     python run.py
     python experiments/task3_rolling_eval.py
 
-当前候选方案使用 forecast 中的 nwp_ghi，history 参数暂未使用。固定本地验证结果为 1.8781%，原始线性基线为 1.8383%，因此报告不声称候选方案在该验证集上更优。正式盲测真值不可见。
+当前候选方案使用 forecast 中的 nwp_ghi 和 history 中前一天的 96 个功率值。固定本地验证结果为 1.6718%，原始线性基线为 1.8383%，SeasonalNaive 为 2.4727%。四个滚动起点的平均 nMAE 为 2.3093%，二次方案对照为 2.36075%。这些是公开训练集上的本地结果，正式盲测真值不可见。
 
 coursework/.gitignore 会忽略本地解压的课程包、虚拟环境和缓存。
