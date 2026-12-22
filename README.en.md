@@ -1,5 +1,7 @@
 [中文](README.md) | [English](README.en.md)
 
+> Coursework in this fork is maintained on `main`. See [coursework/README.md](coursework/README.md) for the group's code, dependencies and run commands. This version removes the upstream standalone test suite and temporary caches while retaining the coursework experiments and runtime modules.
+
 <div align="center">
 
 # 🌙 Mingyue · Wanxiang
