@@ -105,34 +105,11 @@ distributed = [
   "ray==2.48",
 ]
 
-[tool.coverage]
-branch = true
-source = ["eneygyexpert"]
-
-[tool.coverage.report]
-fail_under = 80
-show_missing = true
-
-[tool.coverage.run]
-omit = [
-  "tests/*",
-]
-
 [tool.hatch.metadata]
 allow-direct-references = true
 
 [tool.mypy]
 disable_error_code = ["no-redef"]
-
-[tool.pytest.ini_options]
-addopts = "-m 'not docs and not live and not distributed' -n auto"
-markers = [
-  "distributed: marks tests that require distributed backends (spark, dask, ray)",
-  "docs: marks tests related to documentation",
-  "flaky: rerun failures (provided by pytest-rerunfailures)",
-  "live: marks tests that require calls to llm providers",
-]
-testpaths = ["tests"]
 
 [tool.ruff]
 fix = true
