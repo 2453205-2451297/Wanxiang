@@ -122,8 +122,8 @@ PYTHONPATH=. python examples/pvod_models_pipeline.py dataset/pvod.csv \
 
 ## 验证范围
 
-测试文件：`tests/test_rolling_model_adapters.py`。覆盖真实 StatsForecast、MLForecast 和五种 NeuralForecast 模型的微型训练、变量支持、系数/权重保持不变、重复更新及共同窗口；原有流水线测试继续保留。
-Foundation 使用注入预测器验证统一数据和生命周期协议，实际 checkpoint、依赖版本和服务连接需要在目标环境验证。Sktime 使用能审计参数的预测器验证守卫，具体模型需要声明自身参数名。
+课程交付版本已移除上游独立单元测试套件。基础流程可用 `examples/quickstart.py` 检查，课程实验按 `coursework/README.md` 运行。
+Foundation 的实际 checkpoint、依赖版本和服务连接需要在目标环境验证。Sktime 的具体模型需要声明自身参数名。
 第一版输出点预测；概率区间及依赖版本变化需单独适配。
 
 ## PVOD script parameters and test plots
