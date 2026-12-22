@@ -6,7 +6,7 @@
 
 | 目录 | 路线 | 说明 | 语言 | 测试 |
 |---|---|---|---|---|
-| `packages/energy-expert` | B · Agentic Workflow | 库内 Agent、滚动评测、宽模型谱系、LLM 报告 | Python 3.10–3.13 | `uv run pytest` |
+| `packages/energy-expert` | B · Agentic Workflow | 库内 Agent、滚动评测、宽模型谱系、LLM 报告 | Python 3.10–3.13 | `uv run python examples/quickstart.py` |
 | `packages/energy-tsf` | A · Harness | 外部宿主 Agent、任务轨道、发布门禁、审计日志 | Python 3.12+ | 待补齐 |
 
 两条路线**并行演进、互不依赖**。改动只影响其中一条时，不需要同步另一条。
@@ -36,7 +36,6 @@
 cd packages/energy-expert
 uv sync --locked --group dev
 uv run python examples/quickstart.py
-uv run pytest -o addopts='' tests/test_data.py tests/test_pipeline.py
 
 # 路线 A · Harness
 cd ../energy-tsf
@@ -44,7 +43,7 @@ pip install -e .
 energy-tsf --help
 ```
 
-完整测试（含深度学习与分布式后端）耗时较长，CI 中设为手动触发。
+课程第三题的运行与滚动评估说明见 [coursework/README.md](coursework/README.md)。本课程交付版本已移除上游独立单元测试套件，CI 保留包导入、命令行和基础滚动流程检查。
 
 ## 文档改动
 
