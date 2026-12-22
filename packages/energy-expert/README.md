@@ -194,16 +194,11 @@ python scripts/llm_reports.py --mode final \
 
 可用 `--output /path/to/report.md` 自定义报告路径；最终报告默认图片路径相对于实验输出目录，移动 Markdown 时应一并保留或调整图片路径。远程报告调用会将模型配置、评测指标和窗口数值摘要发送给所配置的 API 服务；`analyze()` 则会根据工具调用发送时序特征和评测/预测摘要。LLM 建议属于对实验的解释，天气成因与跨场站泛化判断仍需额外证据。
 
-## 测试与开发
+## 课程交付与运行检查
 
-```bash
-uv run pytest -o addopts='' tests/test_data.py tests/test_window_models.py \
-  tests/test_backtesting.py tests/test_tuning.py tests/test_test_rolling.py \
-  tests/test_pipeline.py tests/test_native_automl.py
-uv run pytest
-```
+本课程交付版本保留模型实现、数据、滚动评测、实验入口和依赖锁文件，移除了上游独立单元测试套件及历史实验补算脚本。
 
-默认测试配置排除 docs/live/distributed，原生模型测试需要相应后端依赖；完整运行可能耗时较长。
+可使用 `uv run python examples/quickstart.py` 检查基础滚动流程，作业一、二的 PVOD 命令与第三题评估方式见 [课程说明](../../coursework/README.md)。`eneygyexpert/test_rolling.py` 是主流水线调用的留出集评估模块，属于运行代码。
 
 `MedianEnsembleAdapter` 的默认模型别名为 `MedianModelEnsemble`；`MedianEnsemble` 与 `WeightedEnsemble` 保留给流水线生成的预测级集成。
 
@@ -213,7 +208,7 @@ uv run pytest
 - `eneygyexpert/data.py`：窗口数据协议与时间划分。
 - `eneygyexpert/pipeline.py`：训练内调参、验证选型与测试。
 - `eneygyexpert/agent.py`：LLM 工具调用与分析。
-- `examples/`、`scripts/`、`tests/`：教程、实验入口与测试。
+- `examples/`、`scripts/`：教程、实验入口与报告生成。
 
 ## 来源与许可证
 
