@@ -1,6 +1,6 @@
 [中文](README.md) | [English](README.en.md)
 
-> 本 Fork 的课程作业统一在 `main` 维护。小组新增代码、依赖和运行命令见 [coursework/README.md](coursework/README.md)。本版本已清理上游独立测试套件及临时缓存，保留课程实验和运行模块。
+> 本 Fork 的课程作业统一在 `main` 维护。小组新增代码、依赖和运行命令见 [coursework/README.md](coursework/README.md)。
 
 <div align="center">
 
